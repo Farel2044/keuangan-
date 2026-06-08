@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>FinZen | Personal Finance Management</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-background": "#0b1c30",
+                        "secondary-fixed-dim": "#4edea3",
+                        "primary-fixed": "#dbe1ff",
+                        "surface-dim": "#cbdbf5",
+                        "background": "#f8f9ff",
+                        "tertiary-fixed-dim": "#ffb95f",
+                        "error": "#ba1a1a",
+                        "inverse-on-surface": "#eaf1ff",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#996100",
+                        "surface-variant": "#d3e4fe",
+                        "primary-container": "#2563eb",
+                        "on-primary-container": "#eeefff",
+                        "inverse-primary": "#b4c5ff",
+                        "outline": "#737686",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-fixed-variant": "#653e00",
+                        "tertiary": "#784b00",
+                        "primary-fixed-dim": "#b4c5ff",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#d3e4fe",
+                        "secondary": "#006c49",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed": "#6ffbbe",
+                        "tertiary-fixed": "#ffddb8",
+                        "on-tertiary-fixed": "#2a1700",
+                        "surface-container-high": "#dce9ff",
+                        "surface-tint": "#0053db",
+                        "on-secondary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "surface": "#f8f9ff",
+                        "primary": "#004ac6",
+                        "on-tertiary-container": "#ffeedd",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#f8f9ff",
+                        "surface-container": "#e5eeff",
+                        "on-secondary-fixed": "#002113",
+                        "inverse-surface": "#213145",
+                        "secondary-container": "#6cf8bb",
+                        "on-primary-fixed-variant": "#003ea8",
+                        "on-secondary-fixed-variant": "#005236",
+                        "surface-container-low": "#eff4ff",
+                        "on-surface-variant": "#434655",
+                        "outline-variant": "#c3c6d7",
+                        "on-primary-fixed": "#00174b",
+                        "on-secondary-container": "#00714d",
+                        "on-surface": "#0b1c30"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "2xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "md": "16px",
+                        "lg": "24px",
+                        "base": "4px",
+                        "gutter": "24px",
+                        "container-max": "1280px",
+                        "sm": "12px",
+                        "3xl": "64px",
+                        "2xl": "48px",
+                        "xs": "8px",
+                        "xl": "32px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-lg": ["Plus Jakarta Sans"],
+                        "label-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .transition-all-custom {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen pb-32 md:pb-0">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-on-background/80 backdrop-blur-md shadow-sm">
+<div class="flex justify-between items-center px-gutter py-md w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-md">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white overflow-hidden border-2 border-primary-container/20">
+<img alt="User Profile" class="w-full h-auto" data-alt="A professional headshot of a young entrepreneur in a modern office, characterized by soft bokeh and high-end lighting that fits a premium fintech brand aesthetic. The overall mood is confident and clean, using a palette of soft blues and crisp whites." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbovB7pgZ8AwyfHJyTMAtcA2E1VoeSvPqxo-s83juydkD----rhkcjPYdLUW7XCokOjqrkVBJBcTeMnthLbyQ2VZfwrgrtMdLOufWddsu-6L-hsS92qaj3wBcTTWDJjXnc0Da0SWAdtMrJKUhpOJm6QELHA9nszDM4d7dm61ToJZS97O2NlVhW-HamaTygLWFc-hxXp-cczAiivTWiM8x__FZZJX19XJeQr9e7Id6AbyaEy6NCW-34nX3-_nS3Gl3I6J5IEKmlvOs"/>
+</div>
+<h1 class="font-display-lg text-headline-md text-primary dark:text-primary-fixed-dim tracking-tight">FinZen</h1>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 rounded-full hover:bg-primary-container/10 transition-colors duration-200 active:scale-95 text-primary" id="theme-toggle">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+</button>
+<button class="p-2 rounded-full hover:bg-primary-container/10 transition-colors duration-200 active:scale-95 text-primary">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+</div>
+</div>
+</header>
+<main class="pt-24 px-4 md:px-xl lg:px-2xl max-w-container-max mx-auto space-y-xl">
+<!-- Hero Section / Net Worth -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-lg">
+<div class="md:col-span-8 p-lg rounded-2xl bg-primary-container text-on-primary-container shadow-lg flex flex-col justify-between relative overflow-hidden">
+<div class="absolute -right-10 -top-10 w-48 h-48 bg-white/10 rounded-full blur-3xl"></div>
+<div class="z-10">
+<p class="font-label-md text-on-primary-container/80 mb-base">Total Balance</p>
+<h2 class="font-display-lg text-display-lg mb-lg" id="total-balance">Rp 0</h2>
+<div class="flex gap-lg">
+<div class="flex flex-col">
+<span class="text-label-sm opacity-80">Total Income</span>
+<span class="font-headline-md" id="total-income">Rp 0</span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm opacity-80">Total Expenses</span>
+<span class="font-headline-md" id="total-expenses">Rp 0</span>
+</div>
+</div>
+</div>
+<div class="mt-xl flex gap-base">
+<span class="px-3 py-1 bg-white/20 rounded-full text-label-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">list_alt</span>
+<span id="transaction-count">0 Transactions</span>
+</span>
+</div>
+</div>
+<!-- Mini Form Side Card -->
+<div class="md:col-span-4 p-lg rounded-2xl bg-surface-container-high dark:bg-inverse-surface/10 border border-outline-variant/30 flex flex-col justify-center gap-md">
+<h3 class="font-headline-md">Quick Add</h3>
+<p class="font-body-md text-on-surface-variant">Log your latest spending or earnings instantly.</p>
+<button class="w-full py-md bg-primary text-white font-label-md rounded-xl hover:shadow-md active:scale-95 transition-all-custom flex items-center justify-center gap-sm" onclick="scrollToForm()">
+<span class="material-symbols-outlined">add</span>
+                    Add Transaction
+                </button>
+</div>
+</section>
+<!-- Bento Grid: Charts and Forms -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-lg">
+<!-- Left: Transaction Form -->
+<div class="lg:col-span-1 p-lg rounded-2xl bg-surface-container-low dark:bg-inverse-surface/5 border border-outline-variant/20 space-y-lg" id="form-container">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md">Transaction Detail</h3>
+<span class="material-symbols-outlined text-primary">edit_note</span>
+</div>
+<form class="space-y-md" id="transaction-form">
+<input id="edit-id" type="hidden"/>
+<div class="space-y-base">
+<label class="font-label-sm text-on-surface-variant">Transaction Name</label>
+<input class="w-full px-md py-3 rounded-xl border-outline-variant bg-white dark:bg-on-background focus:ring-2 focus:ring-primary focus:border-primary transition-all" id="t-name" placeholder="e.g. Monthly Rent" required="" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-md">
+<div class="space-y-base">
+<label class="font-label-sm text-on-surface-variant">Type</label>
+<select class="w-full px-md py-3 rounded-xl border-outline-variant bg-white dark:bg-on-background focus:ring-2 focus:ring-primary transition-all" id="t-type">
+<option value="expense">Expense</option>
+<option value="income">Income</option>
+</select>
+</div>
+<div class="space-y-base">
+<label class="font-label-sm text-on-surface-variant">Category</label>
+<select class="w-full px-md py-3 rounded-xl border-outline-variant bg-white dark:bg-on-background focus:ring-2 focus:ring-primary transition-all" id="t-category">
+<option value="Food">Food</option>
+<option value="Transport">Transport</option>
+<option value="Entertainment">Entertainment</option>
+<option value="Education">Education</option>
+<option value="Others">Others</option>
+</select>
+</div>
+</div>
+<div class="space-y-base">
+<label class="font-label-sm text-on-surface-variant">Amount (Rp)</label>
+<input class="w-full px-md py-3 rounded-xl border-outline-variant bg-white dark:bg-on-background focus:ring-2 focus:ring-primary transition-all" id="t-amount" placeholder="0" required="" type="text"/>
+</div>
+<div class="space-y-base">
+<label class="font-label-sm text-on-surface-variant">Date</label>
+<input class="w-full px-md py-3 rounded-xl border-outline-variant bg-white dark:bg-on-background focus:ring-2 focus:ring-primary transition-all" id="t-date" required="" type="date"/>
+</div>
+<div class="flex gap-md pt-md">
+<button class="flex-1 py-3 font-label-md text-on-surface-variant bg-surface-container rounded-xl hover:bg-surface-variant transition-all-custom" id="btn-reset" type="button">Reset</button>
+<button class="flex-[2] py-3 font-label-md text-white bg-primary rounded-xl hover:bg-primary/90 shadow-sm active:scale-95 transition-all-custom" id="btn-submit" type="submit">Add Transaction</button>
+</div>
+</form>
+</div>
+<!-- Right: Visualizations -->
+<div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-lg">
+<!-- Pie Chart -->
+<div class="p-lg rounded-2xl glass-card border border-outline-variant/20 flex flex-col items-center">
+<h4 class="font-headline-md mb-lg self-start">Income vs Expense</h4>
+<div class="w-full max-w-[240px] aspect-square">
+<canvas id="pieChart"></canvas>
+</div>
+</div>
+<!-- Bar Chart -->
+<div class="p-lg rounded-2xl glass-card border border-outline-variant/20 flex flex-col">
+<h4 class="font-headline-md mb-lg">Expenses by Category</h4>
+<div class="flex-1 min-h-[240px] w-full">
+<canvas id="barChart"></canvas>
+</div>
+</div>
+</div>
+</section>
+<!-- Transaction Table Section -->
+<section class="space-y-lg pb-xl">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+<h3 class="font-headline-lg">History</h3>
+<div class="flex flex-wrap items-center gap-md">
+<div class="relative flex-1 md:w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-10 pr-md py-2 rounded-full border-outline-variant bg-surface-container-lowest focus:ring-2 focus:ring-primary text-sm" id="search-input" placeholder="Search transactions..." type="text"/>
+</div>
+<button class="p-2 rounded-full bg-secondary/10 text-secondary hover:bg-secondary/20 transition-all-custom" id="export-csv" title="Export CSV">
+<span class="material-symbols-outlined">download</span>
+</button>
+<button class="p-2 rounded-full bg-error/10 text-error hover:bg-error/20 transition-all-custom" id="delete-all" title="Clear History">
+<span class="material-symbols-outlined">delete_sweep</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto rounded-2xl border border-outline-variant/20 bg-surface-container-lowest shadow-sm">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-outline-variant/20">
+<tr>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Date</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Name</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Category</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant">Amount</th>
+<th class="px-lg py-md font-label-md text-on-surface-variant text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/10" id="transaction-list">
+<!-- Dynamic content -->
+</tbody>
+</table>
+<div class="hidden p-3xl text-center space-y-md" id="empty-state">
+<span class="material-symbols-outlined text-[64px] text-outline/30">inventory_2</span>
+<p class="text-on-surface-variant font-body-md">No transactions found. Start adding some!</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation (Mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-md pb-md pt-base bg-surface/90 dark:bg-on-background/90 backdrop-blur-md z-50 rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+<button class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="grid_view">grid_view</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="swap_horiz">swap_horiz</span>
+<span class="font-label-sm text-label-sm">Activity</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Wallet</span>
+</button>
+<button class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline-variant active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm text-label-sm">Profile</span>
+</button>
+</nav>
+<script>
+        // State Management
+        let transactions = JSON.parse(localStorage.getItem('finzen_data')) || [];
+        let editMode = false;
+
+        // Elements
+        const form = document.getElementById('transaction-form');
+        const listBody = document.getElementById('transaction-list');
+        const emptyState = document.getElementById('empty-state');
+        const amountInput = document.getElementById('t-amount');
+        const searchInput = document.getElementById('search-input');
+        
+        // Formatting Utilities
+        const formatRupiah = (number) => {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0
+            }).format(number);
+        };
+
+        const parseCurrency = (str) => {
+            return parseFloat(str.replace(/[^\d]/g, '')) || 0;
+        };
+
+        // Real-time currency formatting for input
+        amountInput.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^\d]/g, '');
+            if (value) {
+                e.target.value = new Intl.NumberFormat('id-ID').format(value);
+            }
+        });
+
+        // Search Filter
+        searchInput.addEventListener('input', () => renderAll());
+
+        // CRUD Operations
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('t-name').value;
+            const type = document.getElementById('t-type').value;
+            const category = document.getElementById('t-category').value;
+            const amount = parseCurrency(amountInput.value);
+            const date = document.getElementById('t-date').value;
+            const editId = document.getElementById('edit-id').value;
+
+            const transactionData = {
+                id: editMode ? parseInt(editId) : Date.now(),
+                name,
+                type,
+                category,
+                amount,
+                date
+            };
+
+            if (editMode) {
+                transactions = transactions.map(t => t.id === parseInt(editId) ? transactionData : t);
+                editMode = false;
+                document.getElementById('btn-submit').innerText = "Add Transaction";
+            } else {
+                transactions.unshift(transactionData);
+            }
+
+            saveAndRender();
+            form.reset();
+        });
+
+        const deleteTransaction = (id) => {
+            if (confirm('Delete this transaction?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveAndRender();
+            }
+        };
+
+        const editTransaction = (id) => {
+            const t = transactions.find(item => item.id === id);
+            if (!t) return;
+
+            document.getElementById('t-name').value = t.name;
+            document.getElementById('t-type').value = t.type;
+            document.getElementById('t-category').value = t.category;
+            amountInput.value = new Intl.NumberFormat('id-ID').format(t.amount);
+            document.getElementById('t-date').value = t.date;
+            document.getElementById('edit-id').value = t.id;
+    
+            editMode = true;
+            document.getElementById('btn-submit').innerText = "Update Transaction";
+            scrollToForm();
+        };
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            editMode = false;
+            document.getElementById('btn-submit').innerText = "Add Transaction";
+            form.reset();
+        });
+
+        document.getElementById('delete-all').addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear all history? This cannot be undone.')) {
+                transactions = [];
+                saveAndRender();
+            }
+        });
+
+        const saveAndRender = () => {
+            localStorage.setItem('finzen_data', JSON.stringify(transactions));
+            renderAll();
+        };
+
+        const renderAll = () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const filtered = transactions.filter(t => 
+                t.name.toLowerCase().includes(searchTerm) || 
+                t.category.toLowerCase().includes(searchTerm)
+            );
+
+            // Update List
+            listBody.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                filtered.forEach(t => {
+                    const row = document.createElement('tr');
+                    row.className = "hover:bg-surface-container-low transition-colors group";
+                    row.innerHTML = `
+                        <td class="px-lg py-md text-sm font-medium text-on-surface-variant">${t.date}</td>
+                        <td class="px-lg py-md text-sm font-semibold">${t.name}</td>
+                        <td class="px-lg py-md">
+                            <span class="px-3 py-1 text-[10px] uppercase font-bold tracking-wider rounded-full bg-surface-variant text-primary">
+                                ${t.category}
+                            </span>
+                        </td>
+                        <td class="px-lg py-md text-sm font-bold ${t.type === 'income' ? 'text-secondary' : 'text-error'}">
+                            ${t.type === 'income' ? '+' : '-'} ${formatRupiah(t.amount)}
+                        </td>
+                        <td class="px-lg py-md text-right opacity-0 group-hover:opacity-100 transition-opacity">
+                            <button onclick="editTransaction(${t.id})" class="p-1 text-primary hover:bg-primary/10 rounded">
+                                <span class="material-symbols-outlined text-sm">edit</span>
+                            </button>
+                            <button onclick="deleteTransaction(${t.id})" class="p-1 text-error hover:bg-error/10 rounded">
+                                <span class="material-symbols-outlined text-sm">delete</span>
+                            </button>
+                        </td>
+                    `;
+                    listBody.appendChild(row);
+                });
+            }
+
+            // Update Stats
+            const income = transactions.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const balance = income - expense;
+
+            document.getElementById('total-income').innerText = formatRupiah(income);
+            document.getElementById('total-expenses').innerText = formatRupiah(expense);
+            document.getElementById('total-balance').innerText = formatRupiah(balance);
+            document.getElementById('transaction-count').innerText = `${transactions.length} Transactions`;
+
+            const balanceEl = document.getElementById('total-balance');
+            balanceEl.className = `font-display-lg text-display-lg mb-lg ${balance >= 0 ? 'text-white' : 'text-error-container'}`;
+
+            updateCharts(income, expense);
+        };
+
+        // Chart.js Logic
+        let pieChart, barChart;
+
+        const updateCharts = (income, expense) => {
+            const ctxPie = document.getElementById('pieChart').getContext('2d');
+            const ctxBar = document.getElementById('barChart').getContext('2d');
+
+            // Pie Chart
+            if (pieChart) pieChart.destroy();
+            pieChart = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Income', 'Expense'],
+                    datasets: [{
+                        data: [income, expense],
+                        backgroundColor: ['#4edea3', '#ba1a1a'],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    cutout: '70%',
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } } }
+                }
+            });
+
+            // Bar Chart - Category Expenses
+            const categories = ['Food', 'Transport', 'Entertainment', 'Education', 'Others'];
+            const catData = categories.map(cat => 
+                transactions.filter(t => t.type === 'expense' && t.category === cat)
+                           .reduce((sum, t) => sum + t.amount, 0)
+            );
+
+            if (barChart) barChart.destroy();
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: categories,
+                    datasets: [{
+                        label: 'Expenses',
+                        data: catData,
+                        backgroundColor: '#2563eb',
+                        borderRadius: 8,
+                        barThickness: 24
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        };
+
+        // Helpers
+        const scrollToForm = () => {
+            document.getElementById('form-container').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // CSV Export
+        document.getElementById('export-csv').addEventListener('click', () => {
+            if (transactions.length === 0) return alert('No data to export');
+            
+            const headers = ['Date', 'Name', 'Category', 'Type', 'Amount'];
+            const csvRows = [headers.join(',')];
+            
+            transactions.forEach(t => {
+                csvRows.push([t.date, t.name, t.category, t.type, t.amount].join(','));
+            });
+
+            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `FinZen_Export_${new Date().toLocaleDateString()}.csv`);
+            a.click();
+        });
+
+        // Theme Toggle
+        const themeBtn = document.getElementById('theme-toggle');
+        themeBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            themeBtn.querySelector('span').innerText = isDark ? 'light_mode' : 'dark_mode';
+        });
+
+        // Initial Render
+        renderAll();
+    </script>
+</body></html>
